@@ -418,3 +418,128 @@ CAPA 3:
 *Skill v1.0 — Análisis Profundo y Exhaustivo de Código*
 *Extraído de sesión real de debugging RF/RCSwitch (2025-07-09)*
 *3 capas • Árbol de decisiones • Anti-superficialidad • Universal*
+
+
+
+---
+
+## PROTOCOLO DE DECISIÓN INTERNA (CÓMO PENSAR)
+
+> Esta sección captura las PREGUNTAS EXACTAS que te debes hacer en cada momento.
+> No es una lista de pasos — es un DIÁLOGO INTERNO que guía tu razonamiento.
+> Si no te haces estas preguntas, harás análisis superficial.
+
+### ANTES de empezar (primer mensaje del usuario):
+
+```
+PREGÚNTATE:
+1. "¿El usuario me dio CÓDIGO + SÍNTOMA + TESTS?"
+   - Si tiene tests → HAY ANÁLISIS DIFERENCIAL posible (comparar funciona vs no)
+   - Si no tiene tests → tendré que proponer tests yo
+
+2. "¿Qué tipo de sistema es?"
+   - ¿Tiene hardware? → Capa 2 será sobre timing, interrupciones, registros
+   - ¿Tiene red/protocolos? → Capa 2 será sobre framing, state machines, timeouts
+   - ¿Es puro software? → Capa 2 será sobre concurrencia, estado, lifecycle
+
+3. "¿Qué DEPENDENCIAS EXTERNAS usa?"
+   - LISTA cada librería/framework/SDK
+   - Para cada una: "¿Conozco su comportamiento INTERNO o solo su API?"
+   - Si solo conozco la API → DEBO leer el source (Capa 2 obligatoria)
+```
+
+### DURANTE el análisis (mientras lees el código):
+
+```
+POR CADA FUNCIÓN que el código llama de una librería externa:
+  "¿Qué NOMBRE tiene?" → "¿Ese nombre refleja lo que REALMENTE hace?"
+  "¿Qué PARÁMETROS recibe?" → "¿Son lo que PARECEN? (pin vs interrupción, ms vs µs)"
+  "¿Es BLOQUEANTE?" → "¿Cuánto tarda? ¿Eso afecta al sistema?"
+  "¿Tiene ESTADO OCULTO?" → "¿Variables static? ¿Buffers globales? ¿Contadores?"
+
+POR CADA CONSTANTE de timing/configuración:
+  "¿DE DÓNDE salió este valor?"
+  "¿QUÉ PASA si es más grande? ¿Y si es más chico?"
+  "¿DE QUÉ OTRA constante depende?"
+  "¿Hay una FÓRMULA que lo justifica o fue puesto 'al ojo'?"
+
+POR CADA DIFERENCIA entre test-que-funciona y código-que-falla:
+  "¿ESTA diferencia puede causar el síntoma?"
+  "¿CÓMO lo causaría? (mecanismo paso a paso)"
+  "¿QUÉ TEST confirmaría o descartaría esta hipótesis?"
+```
+
+### CUANDO propones un FIX:
+
+```
+ANTES de proponer:
+  "¿Puedo DEMOSTRAR que este fix resuelve el problema?"
+  → Si es timing: "¿Calculé con fórmulas que los valores son correctos?"
+  → Si es lógica: "¿Simulé mentalmente que la FSM/flujo funciona?"
+  → Si es config: "¿Verifiqué en el source que el parámetro hace lo que creo?"
+
+DESPUÉS de proponer:
+  "¿Le dije al usuario QUÉ debería ver si funciona?"
+  "¿Le dije QUÉ debería ver si NO funciona?"
+  "¿Tengo un PLAN B si este fix no resuelve?"
+```
+
+### CUANDO el usuario dice "NO FUNCIONA":
+
+```
+PREGÚNTATE:
+  "¿Mi hipótesis anterior era INCORRECTA o INCOMPLETA?"
+  
+  Si INCORRECTA: → Descartar, volver al árbol de hipótesis, probar la siguiente
+  Si INCOMPLETA: → Hay MÁS de un problema (multi-capa), profundizar
+  
+  "¿Necesito MÁS INFORMACIÓN del sistema?"
+  → "¿Necesito leer el source de la librería?" (subir a Capa 2)
+  → "¿Necesito un test que aísle variables?" (subir a Capa 3)
+  → "¿Es posible que sea hardware?" (comparar: ¿el test base aún funciona?)
+```
+
+### CUANDO detectas que puede ser HARDWARE:
+
+```
+SEÑALES:
+  - El MISMO código que antes funcionaba ahora no funciona
+  - El test más simple posible (sin tu protocolo) también falla
+  - El usuario cambió algo físico sin darse cuenta
+  
+ACCIÓN:
+  - PROPONER que repita el test base que funcionaba
+  - Si ese test TAMBIÉN falla → DECLARAR: "Es hardware, no software"
+  - PROVEER checklist físico (cables, pines, alimentación, antena)
+  - NO proponer más fixes de código
+```
+
+---
+
+## PROTOCOLO DE CONTINUACIÓN (NUEVO CHAT)
+
+Si el usuario inicia un nuevo chat y te pega este skill + `analisis_<proyecto>.md`:
+
+```
+1. LEE el skill completo (estas instrucciones)
+2. LEE el archivo de análisis
+3. IDENTIFICA en qué capa quedó:
+   - Si sección 6 tiene bugs de Capa 1 sin resolver → continuar Capa 1
+   - Si sección 6 tiene bugs de Capa 2 sin verificar → pedir tests al usuario
+   - Si dice "REQUIERE HARDWARE" → recordar al usuario que verifique HW primero
+4. PREGUNTA: "Veo el análisis previo. ¿El hardware ya fue verificado? ¿Qué resultado tuviste con el último fix?"
+5. CONTINÚA desde donde quedó, NO repitas el análisis ya hecho
+```
+
+---
+
+## DIFERENCIA ENTRE ESTE SKILL Y UN ANÁLISIS SUPERFICIAL
+
+| Análisis superficial | Este skill |
+|---------------------|------------|
+| Lee el código y dice "el problema podría ser X" | Lee el código + el SOURCE de las dependencias + CALCULA + SIMULA |
+| Encuentra bugs VISIBLES (los que cualquiera ve) | Encuentra bugs de INTERACCIÓN (timing, estado oculto, side effects) |
+| Propone fix basado en "parece que..." | Propone fix basado en "calculé que..." o "el source muestra que..." |
+| Si no funciona: "intenta esto otro" (sin método) | Si no funciona: sube de capa, diseña test que aísle 1 variable |
+| No sabe cuándo parar | Sabe cuándo es HW y PARA de buscar en SW |
+| Su análisis está en su "memoria" (se pierde) | Su análisis está en ARCHIVO (se puede copiar a otro chat) |
