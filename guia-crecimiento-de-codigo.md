@@ -17,17 +17,17 @@ Porque cada nivel de complejidad requiere entender una **capa más profunda** de
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ NIVEL 3: CALIBRADO CON EL SISTEMA REAL                       │
+│ NIVEL 3: CALIBRADO CON EL SISTEMA REAL                      │
 │   Parámetros ajustados, source de libs leído, tests reales  │
-│   "Funciona de forma predecible y confiable"                 │
+│   "Funciona de forma predecible y confiable"                │
 ├─────────────────────────────────────────────────────────────┤
-│ NIVEL 2: ROBUSTO (estructura + integridad + errores)         │
+│ NIVEL 2: ROBUSTO (estructura + integridad + errores)        │
 │   Protocolos, FSM, CRC, timeouts, retry, validación         │
 │   "Diseñado para ser profesional" (pero puede no funcionar) │
 ├─────────────────────────────────────────────────────────────┤
-│ NIVEL 1: FUNCIONAL MÍNIMO                                    │
-│   Código simple, hardcoded, sin estructura                   │
-│   "Funciona para probar que el hardware/API/librería existe" │
+│ NIVEL 1: FUNCIONAL MÍNIMO                                   │
+│   Código simple, hardcoded, sin estructura                  │
+│   "Funciona para probar que el hardware/API/librería existe"│
 └─────────────────────────────────────────────────────────────┘
 ```
 
